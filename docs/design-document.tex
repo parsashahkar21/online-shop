@@ -1,0 +1,150 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{geometry}
+\geometry{margin=2.2cm}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[mathdigits=default]{xepersian}
+\settextfont[Ligatures=TeX]{Arial Unicode MS}
+\DefaultMathDigits
+
+\title{سند طراحی نرم‌افزار\\فاز ۲ پروژه فروشگاه آنلاین}
+\author{پارسا شاهکار \lr{40213422}\\پانیذ روزگار \lr{40213417}}
+\date{آبان ۱۴۰۵}
+
+\begin{document}
+\maketitle
+
+\section*{اطلاعات گروه}
+\begin{itemize}
+  \item پارسا شاهکار --- شماره دانشجویی \lr{40213422}
+  \item پانیذ روزگار --- شماره دانشجویی \lr{40213417}
+  \item لینک مخزن گیت‌هاب: \lr{https://github.com/<OWNER>/online-shop}
+  \item تقسیم وظایف:
+  \begin{itemize}
+    \item پارسا: ریفکتور \lr{SOLID}، لایه \lr{repository/payment/security}، تست‌ها، دیاگرام کلاس/کامپوننت/استقرار
+    \item پانیذ: دیاگرام شیء/فعالیت/\lr{Sequence}، سند طراحی، \lr{README} و جریان \lr{Git}
+  \end{itemize}
+\end{itemize}
+
+\section{معرفی کوتاه سیستم}
+سیستم یک فروشگاه آنلاین ترمینالی مبتنی بر \lr{Java 17} است. دادهها در حافظه نگهداری میشوند و قابلیتهای اصلی شامل ثبت‌نام و ورود، مدیریت پروفایل و آدرس، کاتالوگ و فیلتر، سبد خرید، تسویه و پرداخت شبیه‌سازی‌شده، سفارش، نظرات و عملیات ادمین است. معماری نهایی بر اساس اصول \lr{SOLID} و جداسازی لایه‌های ارائه، کاربرد، دامنه و آداپترهای پایداری ساخته شده است.
+
+\section{Class Diagram}
+نمودار کلاس دامنه و وابستگی سرویسها به انتزاعها را نشان میدهد.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\ttfamily,box/.style={draw,rounded corners=2pt,align=left,inner sep=4pt},iface/.style={draw,dashed,rounded corners=2pt,align=center,inner sep=3pt},arr/.style={-{Latex},thick}]
+\node[box] (user) {User};
+\node[box,right=1.0cm of user] (addr) {Address};
+\node[box,below=0.6cm of user] (cart) {Cart};
+\node[box,right=1.0cm of cart] (ci) {CartItem};
+\node[box,below=0.6cm of cart] (order) {Order};
+\node[box,right=1.0cm of order] (oi) {OrderItem};
+\node[box,below=0.6cm of order] (pay) {Payment};
+\node[box,left=1.0cm of order] (prod) {Product};
+\node[box,above=0.6cm of prod] (cat) {Category};
+\node[box,below=0.6cm of prod] (rev) {Review};
+\draw[arr] (user)--(addr);\draw[arr] (user)--(cart);\draw[arr] (cart)--(ci);\draw[arr] (ci)--(prod);
+\draw[arr] (cat)--(prod);\draw[arr] (user)--(order);\draw[arr] (order)--(oi);\draw[arr] (order)--(pay);
+\draw[arr] (user)--(rev);\draw[arr] (prod)--(rev);
+\node[iface,below right=1.4cm and 0.1cm of pay] (repo) {<<interface>>\\Repository*};
+\node[iface,right=0.8cm of repo] (hash) {<<interface>>\\PasswordHasher};
+\node[iface,below=0.5cm of hash] (gw) {<<interface>>\\PaymentGateway};
+\node[box,below=0.5cm of repo] (svc) {Services};
+\draw[arr] (svc)--(repo);\draw[arr] (svc)--(hash);\draw[arr] (svc)--(gw);
+\end{tikzpicture}
+\end{center}
+فایل مبدأ: \lr{docs/diagrams/class-diagram.mmd}
+
+\section{Object Diagram}
+نمونه زمان اجرا برای سناریوی خرید موفق \lr{Alice}.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\ttfamily,obj/.style={draw,align=left,inner sep=3pt},arr/.style={-{Latex}}]
+\node[obj] (alice) {:User\\alice@shop.test};
+\node[obj,right=1.0cm of alice] (ad) {:Address\\Tehran};
+\node[obj,below=0.7cm of alice] (ord) {:Order\\PAID / 500000};
+\node[obj,right=1.0cm of ord] (line) {:OrderItem\\Handbook x2};
+\node[obj,below=0.7cm of ord] (payment) {:Payment\\SUCCESS};
+\node[obj,left=1.0cm of ord] (book) {:Product\\Java Handbook};
+\node[obj,below=0.7cm of book] (rev) {:Review\\5 stars};
+\draw[arr] (alice)--(ad);\draw[arr] (alice)--(ord);\draw[arr] (ord)--(line);
+\draw[arr] (ord)--(payment);\draw[arr] (line)--(book);\draw[arr] (alice)--(rev);\draw[arr] (book)--(rev);
+\end{tikzpicture}
+\end{center}
+فایل مبدأ: \lr{docs/diagrams/object-diagram.mmd}
+
+\section{Activity Diagram}
+جریان تسویه سبد و پرداخت.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize,startstop/.style={ellipse,draw,align=center},process/.style={rectangle,draw,rounded corners=2pt,align=center},decision/.style={diamond,draw,align=center,aspect=2},arr/.style={-{Latex}}]
+\node[startstop] (s) {شروع};
+\node[decision,below=0.4cm of s] (auth) {ورود؟};
+\node[process,below=0.45cm of auth] (cart) {خواندن سبد};
+\node[decision,below=0.45cm of cart] (empty) {خالی؟};
+\node[process,below=0.45cm of empty] (stock) {بررسی موجودی};
+\node[process,below=0.45cm of stock] (create) {ایجاد سفارش};
+\node[process,below=0.45cm of create] (gw) {فراخوانی درگاه};
+\node[decision,below=0.45cm of gw] (ok) {تأیید؟};
+\node[startstop,below left=0.6cm and 0.2cm of ok] (fail) {FAILED};
+\node[startstop,below right=0.6cm and 0.2cm of ok] (paid) {PAID};
+\draw[arr] (s)--(auth);\draw[arr] (auth)--(cart);\draw[arr] (cart)--(empty);
+\draw[arr] (empty)--(stock);\draw[arr] (stock)--(create);\draw[arr] (create)--(gw);
+\draw[arr] (gw)--(ok);\draw[arr] (ok)--(fail);\draw[arr] (ok)--(paid);
+\end{tikzpicture}
+\end{center}
+فایل مبدأ: \lr{docs/diagrams/activity-diagram.mmd}
+
+\section{Component Diagram}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize,comp/.style={draw,align=center,minimum width=2.2cm,minimum height=0.65cm},arr/.style={-{Latex}}]
+\node[comp] (cli) {ShopCli};
+\node[comp,below=0.5cm of cli] (svc) {Application Services};
+\node[comp,below left=0.7cm and 0.2cm of svc] (ports) {Ports};
+\node[comp,below right=0.7cm and 0.2cm of svc] (model) {Domain};
+\node[comp,below=0.7cm of ports] (mem) {InMemory Adapters};
+\node[comp,below=0.7cm of model] (ctx) {ShopContext};
+\draw[arr] (cli)--(svc);\draw[arr] (svc)--(ports);\draw[arr] (svc)--(model);
+\draw[arr] (mem)--(ports);\draw[arr] (ctx)--(mem);\draw[arr] (ctx)--(cli);
+\end{tikzpicture}
+\end{center}
+فایل مبدأ: \lr{docs/diagrams/component-diagram.mmd}
+
+\section{Deployment Diagram}
+سیستم به صورت تک‌فرآیندی روی ایستگاه توسعه‌دهنده اجرا میشود.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize,nodebox/.style={draw,align=center,inner sep=6pt}]
+\node[nodebox] (host) {\textbf{Developer Workstation}\\Terminal I/O + JVM\\In-memory Maps\\JDK 17+ / \texttt{run.sh}};
+\end{tikzpicture}
+\end{center}
+فایل مبدأ: \lr{docs/diagrams/deployment-diagram.mmd}
+
+\section{Sequence Diagram (Bonus)}
+سناریوی \lr{checkout + successful pay}.
+\begin{center}
+\begin{tikzpicture}[font=\tiny\ttfamily,msg/.style={-{Latex}}]
+\foreach \x/\name in {0/Customer,2.0/ShopCli,4.0/OrderService,6.0/PaymentService,8.0/Gateway} {
+  \node (\name) at (\x,0) {\name};
+  \draw[dashed] (\name.south) -- ++(0,-4.8);
+}
+\draw[msg] (0,-0.5)--node[above]{checkout}(2.0,-0.5);
+\draw[msg] (2.0,-1.0)--node[above]{checkout()}(4.0,-1.0);
+\draw[msg] (4.0,-1.5)--node[above]{Order PLACED}(2.0,-1.5);
+\draw[msg] (0,-2.2)--node[above]{pay(ok)}(2.0,-2.2);
+\draw[msg] (2.0,-2.7)--node[above]{pay()}(6.0,-2.7);
+\draw[msg] (6.0,-3.2)--node[above]{charge}(8.0,-3.2);
+\draw[msg] (8.0,-3.7)--node[above]{SUCCESS}(6.0,-3.7);
+\draw[msg] (6.0,-4.2)--node[above]{markPaid}(4.0,-4.2);
+\end{tikzpicture}
+\end{center}
+فایل مبدأ: \lr{docs/diagrams/sequence-diagram.mmd}
+
+\section{توضیح ریفکتور بر اساس SOLID}
+\begin{itemize}
+  \item \textbf{\lr{SRP}:} هش رمز، درگاه پرداخت، پایداری و مرتب‌سازی کاتالوگ از سرویسها جدا شدند.
+  \item \textbf{\lr{OCP}:} افزودن درگاه/\lr{hasher}/\lr{sort strategy} جدید بدون تغییر منطق اصلی سرویسها ممکن است.
+  \item \textbf{\lr{LSP}:} پیاده‌سازیهای \lr{InMemory*} و \lr{SimulatedPaymentGateway} قرارداد اینترفیسها را رعایت میکنند.
+  \item \textbf{\lr{ISP}:} اینترفیسهای باریک مخزن و \lr{PurchaseVerifier} برای نظرات.
+  \item \textbf{\lr{DIP}:} سرویسها به انتزاعها وابسته‌اند و \lr{ShopContext} آداپترهای عینی را سیم‌کشی میکند.
+\end{itemize}
+جزئیات بیشتر در \lr{docs/SOLID\_REFACTOR.md} آمده است. دیاگرامهای \lr{UML} با ساختار و رفتار کد نهایی هم‌خوان هستند.
+\end{document}
