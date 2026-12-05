@@ -1,0 +1,21 @@
+flowchart TD
+    start([Start checkout and pay]) --> login{Customer logged in?}
+    login -->|No| failAuth([Reject])
+    login -->|Yes| openCart[Load cart]
+    openCart --> empty{Cart empty?}
+    empty -->|Yes| failEmpty([Reject empty cart])
+    empty -->|No| validateStock[Validate stock for each item]
+    validateStock --> stockOk{Stock enough?}
+    stockOk -->|No| failStock([Reject stock change])
+    stockOk -->|Yes| buildOrder[Create Order with OrderItems]
+    buildOrder --> reserve[Decrease product stock]
+    reserve --> clearCart[Clear cart]
+    clearCart --> place([Order status = PLACED])
+    place --> callGw[Call PaymentGateway.charge]
+    callGw --> approved{Gateway approved?}
+    approved -->|No| markFail[Payment FAILED]
+    markFail --> retry{Retry payment?}
+    retry -->|Yes| callGw
+    retry -->|No| endFail([End with unpaid order])
+    approved -->|Yes| markPaid[Order PAID / Payment SUCCESS]
+    markPaid --> endOk([End])
