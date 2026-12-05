@@ -10,3 +10,4 @@ out/
 *.out
 *.toc
 hw4_solutions/
+scripts/cli_e2e.py
