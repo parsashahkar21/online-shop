@@ -1,0 +1,12 @@
+target/
+out/
+.jdks/
+.idea/
+*.iml
+*.class
+.DS_Store
+*.aux
+*.log
+*.out
+*.toc
+hw4_solutions/
