@@ -1,0 +1,60 @@
+objectDiagram
+    direction LR
+
+    object alice: User
+    alice : id = u-1
+    alice : email = alice@shop.test
+    alice : role = CUSTOMER
+
+    object address1: Address
+    address1 : city = Tehran
+    address1 : street = Street 2
+    address1 : postalCode = 22222
+
+    object books: Category
+    books : id = c-1
+    books : name = Books
+
+    object javaBook: Product
+    javaBook : id = p-1
+    javaBook : name = Java Handbook
+    javaBook : price = 250000
+    javaBook : stock = 13
+
+    object cartAlice: Cart
+    cartAlice : userId = u-1
+
+    object cartLine: CartItem
+    cartLine : productId = p-1
+    cartLine : quantity = 2
+
+    object order1: Order
+    order1 : id = o-1
+    order1 : status = PAID
+    order1 : total = 500000
+
+    object line1: OrderItem
+    line1 : productName = Java Handbook
+    line1 : quantity = 2
+    line1 : unitPrice = 250000
+
+    object pay1: Payment
+    pay1 : status = SUCCESS
+    pay1 : amount = 500000
+    pay1 : gatewayReference = GW-A1B2C3D4
+
+    object review1: Review
+    review1 : rating = 5
+    review1 : comment = Great book
+
+    alice --> address1 : addresses
+    alice --> cartAlice : owns
+    cartAlice --> cartLine : items
+    cartLine --> javaBook : product
+    books --> javaBook : category
+    alice --> order1 : orders
+    order1 --> line1 : items
+    order1 --> address1 : shipping
+    order1 --> pay1 : payments
+    alice --> review1 : reviews
+    javaBook --> review1 : reviews
