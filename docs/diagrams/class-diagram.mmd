@@ -1,0 +1,135 @@
+classDiagram
+    direction TB
+
+    class User {
+        -UUID id
+        -String email
+        -String phone
+        -String name
+        -String passwordHash
+        -Role role
+        -boolean active
+        -List~Address~ addresses
+    }
+    class Product {
+        -UUID id
+        -String name
+        -Money price
+        -int stock
+        -boolean active
+        -UUID categoryId
+        -double averageRating
+    }
+    class Category {
+        +UUID id
+        +String name
+    }
+    class Cart {
+        -UUID userId
+        -Map items
+    }
+    class CartItem {
+        -UUID productId
+        -int quantity
+    }
+    class Order {
+        -UUID id
+        -UUID userId
+        -List items
+        -Address shippingAddress
+        -Money total
+        -OrderStatus status
+        -PaymentStatus paymentStatus
+    }
+    class OrderItem {
+        +UUID productId
+        +String productName
+        +Money unitPrice
+        +int quantity
+    }
+    class Payment {
+        -UUID id
+        -UUID orderId
+        -Money amount
+        -String gatewayReference
+        -PaymentStatus status
+    }
+    class Review {
+        -UUID id
+        -UUID userId
+        -UUID productId
+        -int rating
+        -String comment
+    }
+    class Money {
+        +BigDecimal amount
+    }
+    class Address {
+        +String city
+        +String street
+        +String postalCode
+    }
+    class PasswordResetToken {
+        -UUID userId
+        -String code
+        -Instant expiresAt
+    }
+
+    class UserRepository
+    class ProductRepository
+    class OrderRepository
+    class PaymentRepository
+    class ReviewRepository
+    class CartRepository
+    class CategoryRepository
+    class PasswordResetTokenRepository
+    class PasswordHasher
+    class PaymentGateway
+    class ProductSortPolicy
+    class PurchaseVerifier
+
+    class UserService
+    class ProductService
+    class CartService
+    class OrderService
+    class PaymentService
+    class ReviewService
+    class ShopCli
+    class ShopContext
+
+    User "1" --> "0..*" Address
+    User "1" --> "0..1" Cart
+    User "1" --> "0..*" Order
+    User "1" --> "0..*" Review
+    Cart "1" *-- "0..*" CartItem
+    CartItem "*" --> "1" Product
+    Category "1" <-- "0..*" Product
+    Order "1" *-- "1..*" OrderItem
+    Order "1" --> "1" Address
+    Order "1" --> "0..*" Payment
+    Product "1" --> "0..*" Review
+
+    UserService --> UserRepository
+    UserService --> PasswordResetTokenRepository
+    UserService --> PasswordHasher
+    ProductService --> ProductRepository
+    ProductService --> CategoryRepository
+    ProductService --> ProductSortPolicy
+    CartService --> CartRepository
+    CartService --> UserService
+    CartService --> ProductService
+    OrderService --> OrderRepository
+    OrderService ..|> PurchaseVerifier
+    PaymentService --> PaymentRepository
+    PaymentService --> OrderService
+    PaymentService --> PaymentGateway
+    ReviewService --> ReviewRepository
+    ReviewService --> PurchaseVerifier
+    ShopCli --> UserService
+    ShopCli --> ProductService
+    ShopCli --> CartService
+    ShopCli --> OrderService
+    ShopCli --> PaymentService
+    ShopCli --> ReviewService
+    ShopContext --> UserService
+    ShopContext --> ProductService
