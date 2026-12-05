@@ -32,3 +32,4 @@
 ### DIP
 - Application services depend on repository / hasher / gateway abstractions.
 - `ShopContext` wires concrete adapters at the edge of the system.
+
