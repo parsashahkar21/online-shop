@@ -1,0 +1,34 @@
+sequenceDiagram
+    actor Customer
+    participant CLI as ShopCli
+    participant Cart as CartService
+    participant Order as OrderService
+    participant Pay as PaymentService
+    participant GW as PaymentGateway
+    participant Prod as ProductService
+    participant Repo as OrderRepository
+
+    Customer->>CLI: checkout(address)
+    CLI->>Cart: get(userId)
+    Cart-->>CLI: cart items
+    CLI->>Order: checkout(userId, address)
+    loop each cart item
+        Order->>Prod: requireActive(productId)
+        Prod-->>Order: product
+    end
+    Order->>Prod: adjustStock(-qty)
+    Order->>Repo: save(order)
+    Order->>Cart: clear via cart
+    Order-->>CLI: Order(PLACED)
+    CLI-->>Customer: order id + total
+
+    Customer->>CLI: pay(orderId, approved=true)
+    CLI->>Pay: pay(orderId, userId, true)
+    Pay->>Order: requireOwned(orderId, userId)
+    Order-->>Pay: order
+    Pay->>GW: charge(total, true)
+    GW-->>Pay: SUCCESS + reference
+    Pay->>Pay: save Payment
+    Pay->>Order: markPaid()
+    Pay-->>CLI: Payment(SUCCESS)
+    CLI-->>Customer: paid confirmation
