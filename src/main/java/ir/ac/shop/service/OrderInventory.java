@@ -6,7 +6,9 @@ import ir.ac.shop.model.OrderItem;
 import ir.ac.shop.model.Product;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /** Prepare all changes before mutating any stock in the single-threaded shop. */
@@ -36,9 +38,16 @@ final class OrderInventory {
         }
     }
 
-    void release(List<OrderItem> lines) {
+    Runnable prepareRelease(List<OrderItem> lines) {
+        Map<Product, Integer> restored = new LinkedHashMap<>();
         for (OrderItem line : lines) {
-            products.require(line.productId()).adjustStock(line.quantity());
+            Product product = products.require(line.productId());
+            int stock = restored.getOrDefault(product, product.getStock());
+            if (line.quantity() > Integer.MAX_VALUE - stock) {
+                throw new IllegalArgumentException("Stock limit exceeded for " + product.getName());
+            }
+            restored.put(product, stock + line.quantity());
         }
+        return () -> restored.forEach(Product::setStock);
     }
 }

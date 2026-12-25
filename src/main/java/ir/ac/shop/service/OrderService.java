@@ -88,11 +88,10 @@ public final class OrderService implements PurchaseVerifier {
 
     public void cancel(UUID orderId) {
         Order order = require(orderId);
-        OrderStatus previous = order.getStatus();
+        order.requireCancellable();
+        Runnable release = inventory.prepareRelease(order.getItems());
         order.cancel();
-        if (previous == OrderStatus.PLACED || previous == OrderStatus.PAID) {
-            inventory.release(order.getItems());
-        }
+        release.run();
     }
 
     public void cancelOwned(UUID orderId, UUID userId) {
