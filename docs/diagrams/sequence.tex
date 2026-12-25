@@ -1,0 +1,25 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\name in {0/ShopCli,3.8/OrderService,7.6/OrderInventory,11.4/OrderRepository}{
+\node[box,minimum width=3.45cm] at (\x,0) {\name};
+\draw[dashed,muted] (\x,-.35)--(\x,-6.9);}
+\msg{0}{3.8}{1.1}{checkout()}
+\self{3.8}{1.85}{Check customer and load cart via services}
+\msg{3.8}{7.6}{3.1}{quote(cart)}
+\reply{7.6}{3.8}{3.95}{OrderItem list}
+\msg{3.8}{7.6}{4.8}{reserve(lines)}
+\msg{3.8}{11.4}{5.65}{save(order)}
+\reply{3.8}{0}{6.55}{PLACED}
+\node[anchor=west,text=muted] at (4.1,-6.5){OrderService clears the cart before returning.};
+\foreach \x/\name in {0/ShopCli,3.8/PaymentService,7.6/PaymentGateway,11.4/PaymentRepository}{
+\node[box,minimum width=3.45cm] at (\x,-8.05) {\name};
+\draw[dashed,muted] (\x,-8.4)--(\x,-16.15);}
+\draw[draw=sea] (-.55,-8.68) rectangle (13.05,-16.55);
+\node[anchor=north west,text=sea] at (-.5,-8.7){\bfseries loop \normalfont\quad first fail, then ok};
+\msg{0}{3.8}{9.95}{pay()}
+\self{3.8}{10.7}{PaymentOrders.requireOwned() and Order.canRetryPayment()}
+\msg{3.8}{7.6}{12.05}{charge(total, flag)}
+\reply{7.6}{3.8}{13}{result}
+\msg{3.8}{11.4}{13.95}{save(payment)}
+\self{3.8}{14.55}{Order.markPaymentFailed() or Order.markPaid()}
+\reply{3.8}{0}{15.95}{Payment}
+\end{tikzpicture}
