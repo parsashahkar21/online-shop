@@ -14,12 +14,12 @@ import java.util.UUID;
 public final class PaymentService {
 
     private final PaymentRepository payments;
-    private final OrderService orders;
+    private final PaymentOrders orders;
     private final PaymentGateway paymentGateway;
 
     public PaymentService(
             PaymentRepository payments,
-            OrderService orders,
+            PaymentOrders orders,
             PaymentGateway paymentGateway
     ) {
         this.payments = Objects.requireNonNull(payments, "payments");

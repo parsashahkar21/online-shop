@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-public final class OrderService implements PurchaseVerifier {
+public final class OrderService implements PurchaseVerifier, PaymentOrders {
 
     private final OrderRepository orders;
     private final UserService users;
@@ -56,11 +56,13 @@ public final class OrderService implements PurchaseVerifier {
         return checkout(userId, address);
     }
 
+    @Override
     public Order require(UUID orderId) {
         return orders.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown order"));
     }
 
+    @Override
     public Order requireOwned(UUID orderId, UUID userId) {
         Order order = require(orderId);
         if (!order.getUserId().equals(userId)) {
