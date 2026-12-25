@@ -1,0 +1,16 @@
+\begin{tikzpicture}
+\instance{cart}{0}{0}{cart : Cart}{userId = U\\items = empty}
+\instance{alice}{5.9}{0}{alice : User}{id = U, role = CUSTOMER\\alice@shop.test}
+\instance{address}{11.8}{0}{home : Address}{Tehran, Street 2\\postalCode = 22222}
+\instance{fail}{0}{-4}{first : Payment}{orderId = O\\amount = 500000.00\\status = FAILED}
+\instance{order}{5.9}{-4}{purchase : Order}{id = O, userId = U\\total = 500000.00\\status = PAID}
+\instance{paid}{11.8}{-4}{retry : Payment}{orderId = O\\amount = 500000.00\\status = SUCCESS}
+\instance{cat}{0}{-8}{books : Category}{id = C\\name = Books}
+\instance{line}{5.9}{-8}{line : OrderItem}{productId = P\\unitPrice = 250000.00\\quantity = 2}
+\instance{review}{11.8}{-8}{rating : Review}{userId = U, productId = P\\rating = 5\\Great book}
+\instance{book}{5.9}{-12}{book : Product}{id = P, categoryId = C\\Java Handbook, stock = 13\\averageRating = 5.0}
+\draw[assoc] (cart)--(alice)--(address) (alice)--(order) (fail)--(order)--(paid)
+(order.north east)--(address.south west) (order)--(line)--(book)
+(cat) |- (book) (review) |- (book);
+\draw[assoc] (alice.north) -- ++(0,0.7) -| (14.55,-8) -- (review);
+\end{tikzpicture}
