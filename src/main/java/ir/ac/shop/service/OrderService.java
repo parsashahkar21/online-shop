@@ -2,25 +2,22 @@ package ir.ac.shop.service;
 
 import ir.ac.shop.model.Address;
 import ir.ac.shop.model.Cart;
-import ir.ac.shop.model.CartItem;
 import ir.ac.shop.model.Order;
 import ir.ac.shop.model.OrderItem;
 import ir.ac.shop.model.OrderStatus;
-import ir.ac.shop.model.Product;
 import ir.ac.shop.model.Role;
 import ir.ac.shop.model.User;
 import ir.ac.shop.repository.OrderRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-public final class OrderService implements PurchaseVerifier {
+public final class OrderService implements PurchaseVerifier, PaymentOrders {
 
     private final OrderRepository orders;
     private final UserService users;
-    private final ProductService products;
+    private final OrderInventory inventory;
     private final CartService carts;
 
     public OrderService(
@@ -31,7 +28,7 @@ public final class OrderService implements PurchaseVerifier {
     ) {
         this.orders = Objects.requireNonNull(orders, "orders");
         this.users = Objects.requireNonNull(users, "users");
-        this.products = Objects.requireNonNull(products, "products");
+        this.inventory = new OrderInventory(products);
         this.carts = Objects.requireNonNull(carts, "carts");
     }
 
@@ -46,24 +43,9 @@ public final class OrderService implements PurchaseVerifier {
             throw new IllegalArgumentException("Empty cart");
         }
 
-        List<OrderItem> lines = new ArrayList<>();
-        for (CartItem item : cart.getItems()) {
-            Product product = products.requireActive(item.getProductId());
-            if (product.getStock() < item.getQuantity()) {
-                throw new IllegalArgumentException("Stock changed for " + product.getName());
-            }
-            lines.add(new OrderItem(
-                    product.getId(),
-                    product.getName(),
-                    product.getPrice(),
-                    item.getQuantity()
-            ));
-        }
-
+        List<OrderItem> lines = inventory.quote(cart);
         Order order = new Order(UUID.randomUUID(), userId, lines, address);
-        for (OrderItem line : lines) {
-            products.require(line.productId()).adjustStock(-line.quantity());
-        }
+        inventory.reserve(lines);
         orders.save(order);
         cart.clear();
         return order;
@@ -74,11 +56,13 @@ public final class OrderService implements PurchaseVerifier {
         return checkout(userId, address);
     }
 
+    @Override
     public Order require(UUID orderId) {
         return orders.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown order"));
     }
 
+    @Override
     public Order requireOwned(UUID orderId, UUID userId) {
         Order order = require(orderId);
         if (!order.getUserId().equals(userId)) {
@@ -106,13 +90,10 @@ public final class OrderService implements PurchaseVerifier {
 
     public void cancel(UUID orderId) {
         Order order = require(orderId);
-        OrderStatus previous = order.getStatus();
+        order.requireCancellable();
+        Runnable release = inventory.prepareRelease(order.getItems());
         order.cancel();
-        if (previous == OrderStatus.PLACED || previous == OrderStatus.PAID) {
-            for (OrderItem item : order.getItems()) {
-                products.require(item.productId()).adjustStock(item.quantity());
-            }
-        }
+        release.run();
     }
 
     public void cancelOwned(UUID orderId, UUID userId) {

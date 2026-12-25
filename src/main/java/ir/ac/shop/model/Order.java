@@ -101,10 +101,14 @@ public final class Order {
         status = OrderStatus.DELIVERED;
     }
 
-    public void cancel() {
+    public void requireCancellable() {
         if (status != OrderStatus.PLACED && status != OrderStatus.PAID) {
-            throw new IllegalStateException("Cannot cancel shipped or delivered order");
+            throw new IllegalStateException("Order cannot be cancelled in state " + status);
         }
+    }
+
+    public void cancel() {
+        requireCancellable();
         if (status == OrderStatus.PAID) {
             paymentStatus = PaymentStatus.REFUNDED;
         }
