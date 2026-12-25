@@ -44,9 +44,6 @@ public final class PaymentService {
         payments.save(payment);
 
         if (result.status() == PaymentStatus.SUCCESS) {
-            if (!payment.getAmount().equals(order.getTotal())) {
-                throw new IllegalStateException("Payment amount mismatch");
-            }
             order.markPaid();
         } else {
             order.markPaymentFailed();
