@@ -72,6 +72,8 @@ public final class CliFeatureE2ETest {
         check(fullOutput.contains("Total: 500000.00"), "cart total before update");
         check(fullOutput.contains("Item removed"), "remove cart item");
         check(fullOutput.contains("Order created:"), "checkout");
+        check(fullOutput.contains("Error: Enter ok or fail"), "reject invalid gateway input");
+        check(fullOutput.split("Payment id:", -1).length == 3, "record only explicit attempts");
         check(fullOutput.contains("FAILED"), "pay fail");
         check(fullOutput.contains("SUCCESS"), "pay ok");
         check(fullOutput.contains("Order status: PAID"), "order paid");
@@ -192,6 +194,9 @@ public final class CliFeatureE2ETest {
         lines.add("19");
         lines.add("2");
         lines.add("0");
+        lines.add("22");
+        lines.add("{{ORDER_ID}}");
+        lines.add("typo");
         lines.add("22");
         lines.add("{{ORDER_ID}}");
         lines.add("fail");
