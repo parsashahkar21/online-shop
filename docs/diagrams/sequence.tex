@@ -9,17 +9,17 @@
 \msg{3.8}{7.6}{4.8}{reserve(lines)}
 \msg{3.8}{11.4}{5.65}{save(order)}
 \reply{3.8}{0}{6.55}{PLACED}
-\node[anchor=west,text=muted] at (4.1,-6.5){OrderService clears the cart before returning.};
+\node[anchor=west,text=muted,fill=white] at (4.1,-6.5){OrderService clears the cart before returning.};
 \foreach \x/\name in {0/ShopCli,3.8/PaymentService,7.6/PaymentGateway,11.4/PaymentRepository}{
 \node[box,minimum width=3.45cm] at (\x,-8.05) {\name};
 \draw[dashed,muted] (\x,-8.4)--(\x,-16.15);}
-\draw[draw=sea] (-.55,-8.68) rectangle (13.05,-16.55);
-\node[anchor=north west,text=sea] at (-.5,-8.7){\bfseries loop \normalfont\quad first fail, then ok};
+\draw[draw=sea] (-1.65,-8.68) rectangle (13.05,-16.55);
+\node[anchor=north west,text=sea] at (.15,-8.7){\bfseries loop \normalfont\quad first fail, then ok};
 \msg{0}{3.8}{9.95}{pay()}
-\self{3.8}{10.7}{PaymentOrders.requireOwned() and Order.canRetryPayment()}
+\self{3.8}{10.7}{Check ownership and payment eligibility}
 \msg{3.8}{7.6}{12.05}{charge(total, flag)}
 \reply{7.6}{3.8}{13}{result}
 \msg{3.8}{11.4}{13.95}{save(payment)}
-\self{3.8}{14.55}{Order.markPaymentFailed() or Order.markPaid()}
+\self{3.8}{14.55}{Call markPaymentFailed() or markPaid()}
 \reply{3.8}{0}{15.95}{Payment}
 \end{tikzpicture}

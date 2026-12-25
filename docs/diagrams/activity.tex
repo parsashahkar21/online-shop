@@ -1,27 +1,27 @@
-\begin{tikzpicture}[step/.style={box,rounded corners=5pt,minimum width=6.4cm,minimum height=0.76cm},gate/.style={diamond,draw=sea,fill=mist,aspect=4,inner sep=1.5pt,align=center},every node/.append style={font=\small}]
+\begin{tikzpicture}[actionBox/.style={box,rounded corners=5pt,minimum width=6.4cm,minimum height=0.76cm},gate/.style={diamond,draw=sea,fill=mist,aspect=4.5,inner sep=1.5pt,align=center},every node/.append style={font=\small}]
 \node[circle,fill=ink,inner sep=4pt] (start) at (0,0) {};
-\node[step] (input) at (0,-1) {Select checkout and a shipping address};
-\node[gate] (auth) at (0,-2.5) {Eligible customer and nonempty cart?};
-\node[step] (quote) at (0,-4) {Read each active product and quote its price};
+\node[actionBox] (input) at (0,-1) {Select checkout and a shipping address};
+\node[gate] (auth) at (0,-2.5) {Customer with items?};
+\node[actionBox] (quote) at (0,-4) {Read each active product and quote its price};
 \node[gate] (stock) at (0,-5.5) {All quantities available?};
-\node[step,minimum width=3cm] (reject) at (5.95,-4) {Reject checkout};
-\node[step] (create) at (0,-7) {Build order lines and reserve stock};
-\node[step] (save) at (0,-8.25) {Save PLACED order and clear cart};
-\node[step] (pay) at (0,-10) {Select Pay and enter order ID and result};
+\node[actionBox,minimum width=3cm] (reject) at (5.95,-4) {Reject checkout};
+\node[actionBox] (create) at (0,-7) {Build order lines and reserve stock};
+\node[actionBox] (save) at (0,-8.25) {Save PLACED order and clear cart};
+\node[actionBox] (pay) at (0,-10) {Select Pay and enter order ID and result};
 \node[gate] (valid) at (0,-11.5) {Valid input, owner and state?};
-\node[step] (charge) at (0,-13) {Charge order total and save attempt};
+\node[actionBox] (charge) at (0,-13) {Charge order total and save attempt};
 \node[gate] (ok) at (0,-14.5) {Approved?};
-\node[step] (paid) at (0,-16.25) {Mark order PAID and payment SUCCESS};
-\node[step,minimum width=3cm] (fail) at (5.95,-14.5) {Mark FAILED};
+\node[actionBox] (paid) at (0,-16.25) {Mark order PAID and payment SUCCESS};
+\node[actionBox,minimum width=3cm] (fail) at (5.95,-14.5) {Mark FAILED};
 \node[gate] (retry) at (5.95,-16.25) {Retry?};
 \foreach \x/\y in {start/input,input/auth,quote/stock,create/save,save/pay,pay/valid,charge/ok,fail/retry}
 \draw[go] (\x)--(\y);
 \foreach \x/\y in {auth/quote,stock/create,valid/charge,ok/paid}
-\draw[go] (\x)--node[right]{yes}(\y);
+\draw[go] (\x)--node[right,font=\footnotesize,inner sep=1pt]{yes}(\y);
 \draw[go] (auth.east) -| node[pos=.25,above]{no} (reject.north);
-\draw[go] (stock.east) -- node[above]{no} (4.1,-5.5) |- (reject.west);
+\draw[go] (stock.east) -- node[above,font=\footnotesize,inner sep=1pt]{no} (4.1,-5.5) |- (reject.west);
 \draw[go] (valid.west) -| node[pos=.25,above]{no} (-4.65,-10) -- (pay);
-\draw[go] (ok)--node[above]{no}(fail);
+\draw[go] (ok)--node[above,font=\footnotesize,inner sep=1pt]{no}(fail);
 \draw[go] (retry.east) -- ++(1.05,0) |- node[pos=.25,right]{yes} (pay.east);
 \foreach \x/\y/\n in {5.95/-6.2/rejectEnd,0/-17.5/done,5.95/-17.5/later}
 \node[circle,fill=ink,draw=white,double=ink,inner sep=3pt] (\n) at (\x,\y) {};
