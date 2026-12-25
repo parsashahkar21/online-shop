@@ -1,0 +1,19 @@
+\begin{tikzpicture}
+\draw[thick,ink,rounded corners=3pt] (0,0) rectangle (15.8,-14.5);
+\node[anchor=west] at (.45,-.65) {\st{device}\quad\textbf{Local workstation}};
+\node[box,minimum width=5.8cm] (tty) at (4,-2.35) {Terminal\\Keyboard and text output};
+\node[box,minimum width=5.8cm] (build) at (11.8,-2.35) {JDK 17+\\run.sh invokes javac};
+\draw[draw=sea,rounded corners=3pt,fill=mist] (.65,-4.55) rectangle (15.15,-13.85);
+\node[anchor=west] at (1,-5.15) {\st{execution environment}\quad\textbf{One JVM process}};
+\node[box,minimum width=5.75cm] (cli) at (4.15,-7) {\st{artifact}\\Main.class and ShopCli.class};
+\node[box,minimum width=5.75cm] (app) at (11.65,-7) {\st{artifact}\\Compiled service and model classes};
+\node[box,minimum width=5.75cm] (gw) at (4.15,-9.6) {SimulatedPaymentGateway\\In-process method call};
+\node[box,minimum width=5.75cm] (repo) at (11.65,-9.6) {In-memory repository adapters};
+\node[box,minimum width=5.75cm] (heap) at (11.65,-12.1) {JVM heap\\Maps in InMemoryStore};
+\draw[go,<->] (tty)--node[fill=white]{stdin / stdout}(cli);
+\draw[dep] (build)--node[fill=white]{compiles}(app);
+\draw[go] (cli)--(app);
+\draw[go] (app)--(repo);
+\draw[go] (app.south west)--(gw.north east);
+\draw[go] (repo)--(heap);
+\end{tikzpicture}

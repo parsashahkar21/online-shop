@@ -13,7 +13,7 @@ order history, reviews/ratings, and admin product/inventory/order management.
 - `security` / `payment` / `catalog`: hasher, gateway, sort policy.
 - `config.ShopContext`: composition root.
 - `cli`: terminal presentation.
-- Dependency direction: `Main -> ShopContext -> CLI/Services -> Ports -> Adapters/Model`.
+- Main constructs ShopCli with services from ShopContext. Services depend on ports and the domain. In-memory adapters implement the ports.
 
 ## Domain classification
 **Entities:** User, Product, Cart, CartItem, Order, Category, Payment, Review, PasswordResetToken.
@@ -32,7 +32,7 @@ order history, reviews/ratings, and admin product/inventory/order management.
 | Category | Product | 1 -> 0..* | Category id |
 | User | Order | 1 -> 0..* | Owner id |
 | Order | OrderItem | 1 -> 1..* | Snapshots |
-| Order | Address | 1 -> 1 | Shipping snapshot |
+| Order | Address | 0..* -> 1 | Shipping snapshot |
 | Order | Payment | 1 -> 0..* | Gateway attempts |
 | User | Review | 1 -> 0..* | Author id |
 | Product | Review | 1 -> 0..* | Target product |
@@ -69,8 +69,8 @@ order history, reviews/ratings, and admin product/inventory/order management.
 **Order:** `PLACED --pay--> PAID --ship--> SHIPPED --deliver--> DELIVERED`;
 `PLACED|PAID --cancel--> CANCELLED`.
 
-**Payment:** starts `PENDING`; failed attempt -> `FAILED` (retry allowed while order is `PLACED`);
-success -> `SUCCESS`; cancel after pay -> `REFUNDED`.
+**Order payment status:** starts `PENDING`; failed attempt -> `FAILED` (retry allowed while order is `PLACED`);
+success -> `SUCCESS`; cancel after pay -> `REFUNDED`. Each immutable Payment records one SUCCESS or FAILED attempt.
 
 ## Rules
 - Unique email and phone; password length >= 8; password hash never shown in CLI.

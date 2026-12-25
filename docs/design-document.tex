@@ -1,151 +1,118 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage{geometry}
-\geometry{margin=2.2cm}
-\usepackage{hyperref}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
-\usepackage[mathdigits=default]{xepersian}
-\settextfont[Ligatures=TeX]{Arial Unicode MS}
-\DefaultMathDigits
-
-\title{سند طراحی نرم‌افزار\\فاز ۲ پروژه فروشگاه آنلاین}
-\author{پارسا شاهکار \lr{40213422}\\پانیذ روزگار \lr{40213417}}
-\date{آبان ۱۴۰۵}
-
+\usepackage[margin=1.8cm,top=2cm,bottom=2cm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[default]{sourcesanspro}
+\usepackage{tikz,booktabs,tabularx,fancyhdr,microtype}
+\usetikzlibrary{arrows.meta,shapes.geometric,positioning}
+\definecolor{ink}{HTML}{16324A}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{mist}{HTML}{E7F5F1}
+\definecolor{muted}{HTML}{466177}
+\usepackage[colorlinks,urlcolor=sea,pdftitle={Online Shop | Software Design}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}\bfseries ONLINE SHOP}
+\fancyhead[R]{\small\color{muted}Software Design\quad / \quad Phase 2}
+\fancyfoot[L]{\small\color{muted}Amirkabir University of Technology}
+\fancyfoot[R]{\small\bfseries\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\heading}[2]{\clearpage{\fontsize{26}{30}\selectfont\bfseries #1\par}
+{\large\color{muted}#2\par}\vspace{4mm}}
+\newcommand{\sub}[1]{\par\vspace{2.5mm}{\large\bfseries\color{sea}#1\par}}
+\newcommand{\st}[1]{\textcolor{sea}{\small\guillemotleft #1\guillemotright}}
+\tikzset{every node/.style={font=\small},box/.style={draw=ink,fill=white,rounded corners=2pt,align=center,inner sep=5pt},
+assoc/.style={draw=ink,semithick,font=\footnotesize},dep/.style={dashed,->,>=Latex,draw=muted},
+real/.style={dashed,-{Triangle[open,length=3mm]},draw=sea},go/.style={-{Latex},semithick,draw=ink}}
+\newcommand{\entity}[5]{
+\node[draw=ink,fill=mist,minimum width=4.15cm,minimum height=.72cm] (#1h) at (#2,#3) {\bfseries #4};
+\node[draw=ink,anchor=north,minimum width=4.15cm,minimum height=1.65cm,align=left] (#1b) at (#1h.south) {#5};
+\node[minimum width=4.15cm,minimum height=2.37cm] (#1) at (#2,#3-.825) {};}
+\newcommand{\instance}[5]{\entity{#1}{#2}{#3}{\underline{#4}}{#5}}
+\newcommand{\rel}[4]{\draw[assoc] (#1)--node[pos=.19,fill=white,inner sep=1pt]{#3}node[pos=.81,fill=white,inner sep=1pt]{#4}(#2);}
+\newcommand{\own}[3]{\draw[{Diamond[length=3mm]}-,assoc] (#1)--node[pos=.35,fill=white,inner sep=1pt]{1}node[pos=.81,fill=white,inner sep=1pt]{#3}(#2);}
+\newcommand{\msg}[4]{\draw[go] (#1,-#3)--node[above,fill=white,inner sep=1pt,yshift=1pt]{#4}(#2,-#3);}
+\newcommand{\reply}[4]{\draw[dep] (#1,-#3)--node[above,fill=white,inner sep=1pt,yshift=1pt]{#4}(#2,-#3);}
+\newcommand{\self}[3]{\draw[go] (#1,-#2)--++(.6,0)--++(0,-.55)node[midway,right,fill=white,inner sep=1pt]{#3}--++(-.6,0);}
+\newcommand{\diagram}[1]{\par\begingroup\centering\input{diagrams/#1.tex}\par\endgroup\vspace{2mm}}
 \begin{document}
-\maketitle
-
-\section*{اطلاعات گروه}
-\begin{itemize}
-  \item پارسا شاهکار --- شماره دانشجویی \lr{40213422}
-  \item پانیذ روزگار --- شماره دانشجویی \lr{40213417}
-  \item لینک مخزن گیت‌هاب: \lr{https://github.com/parsashahkar21/online-shop
-}
-  \item تقسیم وظایف:
-  \begin{itemize}
-    \item پارسا: ریفکتور \lr{SOLID}، لایه \lr{repository/payment/security}، تست‌ها، دیاگرام کلاس/کامپوننت/استقرار
-    \item پانیذ: دیاگرام شیء/فعالیت/\lr{Sequence}، سند طراحی، \lr{README} و جریان \lr{Git}
-  \end{itemize}
-\end{itemize}
-
-\section{معرفی کوتاه سیستم}
-سیستم یک فروشگاه آنلاین ترمینالی مبتنی بر \lr{Java 17} است. دادهها در حافظه نگهداری میشوند و قابلیتهای اصلی شامل ثبت‌نام و ورود، مدیریت پروفایل و آدرس، کاتالوگ و فیلتر، سبد خرید، تسویه و پرداخت شبیه‌سازی‌شده، سفارش، نظرات و عملیات ادمین است. معماری نهایی بر اساس اصول \lr{SOLID} و جداسازی لایه‌های ارائه، کاربرد، دامنه و آداپترهای پایداری ساخته شده است.
-
-\section{Class Diagram}
-نمودار کلاس دامنه و وابستگی سرویسها به انتزاعها را نشان میدهد.
-\begin{center}
-\begin{tikzpicture}[font=\footnotesize\ttfamily,box/.style={draw,rounded corners=2pt,align=left,inner sep=4pt},iface/.style={draw,dashed,rounded corners=2pt,align=center,inner sep=3pt},arr/.style={-{Latex},thick}]
-\node[box] (user) {User};
-\node[box,right=1.0cm of user] (addr) {Address};
-\node[box,below=0.6cm of user] (cart) {Cart};
-\node[box,right=1.0cm of cart] (ci) {CartItem};
-\node[box,below=0.6cm of cart] (order) {Order};
-\node[box,right=1.0cm of order] (oi) {OrderItem};
-\node[box,below=0.6cm of order] (pay) {Payment};
-\node[box,left=1.0cm of order] (prod) {Product};
-\node[box,above=0.6cm of prod] (cat) {Category};
-\node[box,below=0.6cm of prod] (rev) {Review};
-\draw[arr] (user)--(addr);\draw[arr] (user)--(cart);\draw[arr] (cart)--(ci);\draw[arr] (ci)--(prod);
-\draw[arr] (cat)--(prod);\draw[arr] (user)--(order);\draw[arr] (order)--(oi);\draw[arr] (order)--(pay);
-\draw[arr] (user)--(rev);\draw[arr] (prod)--(rev);
-\node[iface,below right=1.4cm and 0.1cm of pay] (repo) {<<interface>>\\Repository*};
-\node[iface,right=0.8cm of repo] (hash) {<<interface>>\\PasswordHasher};
-\node[iface,below=0.5cm of hash] (gw) {<<interface>>\\PaymentGateway};
-\node[box,below=0.5cm of repo] (svc) {Services};
-\draw[arr] (svc)--(repo);\draw[arr] (svc)--(hash);\draw[arr] (svc)--(gw);
+\color{ink}
+\vspace*{1cm}
+{\color{sea}\large\bfseries SOFTWARE DESIGN \quad / \quad PHASE 2\par}
+{\fontsize{46}{52}\selectfont\bfseries Online Shop\par}
+{\Large Checkout, inventory and payment design\par}
+\vspace{6mm}
+Customers browse a catalog, manage a cart and pay for orders in a Java terminal application. Administrators maintain products and stock, ship paid orders and confirm delivery. All data belongs to one session.
+\sub{Team and responsibilities}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{Member} & \textbf{Student ID} & \textbf{Focus}\\\midrule
+Parsa Shahkar & 40213422 & Order inventory, payment interfaces, build and regression checks.\\
+Paniz Roozegar & 40213417 & CLI payment input, checkout scenario, UML diagrams and documentation.\\
+\bottomrule
+\end{tabularx}
+\sub{Repository}
+\url{https://github.com/parsashahkar21/online-shop}
+\sub{One purchase across the diagrams}
+\begin{tikzpicture}
+\foreach \x/\title/\detail in {0/Cart/2 copies,4.35/Checkout/13 left,8.7/Decline/Retry allowed,13.05/Approval/Order paid}
+\node[box,fill=mist,minimum width=3.55cm,minimum height=1.6cm] at (\x,0) {\textbf{\title}\\\detail};
+\foreach \x in {1.8,6.15,10.5}\draw[go] (\x,0)--++(.72,0);
 \end{tikzpicture}
-\end{center}
-فایل مبدأ: \lr{docs/diagrams/class-diagram.mmd}
 
-\section{Object Diagram}
-نمونه زمان اجرا برای سناریوی خرید موفق \lr{Alice}.
-\begin{center}
-\begin{tikzpicture}[font=\scriptsize\ttfamily,obj/.style={draw,align=left,inner sep=3pt},arr/.style={-{Latex}}]
-\node[obj] (alice) {:User\\alice@shop.test};
-\node[obj,right=1.0cm of alice] (ad) {:Address\\Tehran};
-\node[obj,below=0.7cm of alice] (ord) {:Order\\PAID / 500000};
-\node[obj,right=1.0cm of ord] (line) {:OrderItem\\Handbook x2};
-\node[obj,below=0.7cm of ord] (payment) {:Payment\\SUCCESS};
-\node[obj,left=1.0cm of ord] (book) {:Product\\Java Handbook};
-\node[obj,below=0.7cm of book] (rev) {:Review\\5 stars};
-\draw[arr] (alice)--(ad);\draw[arr] (alice)--(ord);\draw[arr] (ord)--(line);
-\draw[arr] (ord)--(payment);\draw[arr] (line)--(book);\draw[arr] (alice)--(rev);\draw[arr] (book)--(rev);
-\end{tikzpicture}
-\end{center}
-فایل مبدأ: \lr{docs/diagrams/object-diagram.mmd}
-
-\section{Activity Diagram}
-جریان تسویه سبد و پرداخت.
-\begin{center}
-\begin{tikzpicture}[font=\scriptsize,startstop/.style={ellipse,draw,align=center},process/.style={rectangle,draw,rounded corners=2pt,align=center},decision/.style={diamond,draw,align=center,aspect=2},arr/.style={-{Latex}}]
-\node[startstop] (s) {شروع};
-\node[decision,below=0.4cm of s] (auth) {ورود؟};
-\node[process,below=0.45cm of auth] (cart) {خواندن سبد};
-\node[decision,below=0.45cm of cart] (empty) {خالی؟};
-\node[process,below=0.45cm of empty] (stock) {بررسی موجودی};
-\node[process,below=0.45cm of stock] (create) {ایجاد سفارش};
-\node[process,below=0.45cm of create] (gw) {فراخوانی درگاه};
-\node[decision,below=0.45cm of gw] (ok) {تأیید؟};
-\node[startstop,below left=0.6cm and 0.2cm of ok] (fail) {FAILED};
-\node[startstop,below right=0.6cm and 0.2cm of ok] (paid) {PAID};
-\draw[arr] (s)--(auth);\draw[arr] (auth)--(cart);\draw[arr] (cart)--(empty);
-\draw[arr] (empty)--(stock);\draw[arr] (stock)--(create);\draw[arr] (create)--(gw);
-\draw[arr] (gw)--(ok);\draw[arr] (ok)--(fail);\draw[arr] (ok)--(paid);
-\end{tikzpicture}
-\end{center}
-فایل مبدأ: \lr{docs/diagrams/activity-diagram.mmd}
-
-\section{Component Diagram}
-\begin{center}
-\begin{tikzpicture}[font=\scriptsize,comp/.style={draw,align=center,minimum width=2.2cm,minimum height=0.65cm},arr/.style={-{Latex}}]
-\node[comp] (cli) {ShopCli};
-\node[comp,below=0.5cm of cli] (svc) {Application Services};
-\node[comp,below left=0.7cm and 0.2cm of svc] (ports) {Ports};
-\node[comp,below right=0.7cm and 0.2cm of svc] (model) {Domain};
-\node[comp,below=0.7cm of ports] (mem) {InMemory Adapters};
-\node[comp,below=0.7cm of model] (ctx) {ShopContext};
-\draw[arr] (cli)--(svc);\draw[arr] (svc)--(ports);\draw[arr] (svc)--(model);
-\draw[arr] (mem)--(ports);\draw[arr] (ctx)--(mem);\draw[arr] (ctx)--(cli);
-\end{tikzpicture}
-\end{center}
-فایل مبدأ: \lr{docs/diagrams/component-diagram.mmd}
-
-\section{Deployment Diagram}
-سیستم به صورت تک‌فرآیندی روی ایستگاه توسعه‌دهنده اجرا میشود.
-\begin{center}
-\begin{tikzpicture}[font=\scriptsize,nodebox/.style={draw,align=center,inner sep=6pt}]
-\node[nodebox] (host) {\textbf{Developer Workstation}\\Terminal I/O + JVM\\In-memory Maps\\JDK 17+ / \texttt{run.sh}};
-\end{tikzpicture}
-\end{center}
-فایل مبدأ: \lr{docs/diagrams/deployment-diagram.mmd}
-
-\section{Sequence Diagram (Bonus)}
-سناریوی \lr{checkout + successful pay}.
-\begin{center}
-\begin{tikzpicture}[font=\tiny\ttfamily,msg/.style={-{Latex}}]
-\foreach \x/\name in {0/Customer,2.0/ShopCli,4.0/OrderService,6.0/PaymentService,8.0/Gateway} {
-  \node (\name) at (\x,0) {\name};
-  \draw[dashed] (\name.south) -- ++(0,-4.8);
-}
-\draw[msg] (0,-0.5)--node[above]{checkout}(2.0,-0.5);
-\draw[msg] (2.0,-1.0)--node[above]{checkout()}(4.0,-1.0);
-\draw[msg] (4.0,-1.5)--node[above]{Order PLACED}(2.0,-1.5);
-\draw[msg] (0,-2.2)--node[above]{pay(ok)}(2.0,-2.2);
-\draw[msg] (2.0,-2.7)--node[above]{pay()}(6.0,-2.7);
-\draw[msg] (6.0,-3.2)--node[above]{charge}(8.0,-3.2);
-\draw[msg] (8.0,-3.7)--node[above]{SUCCESS}(6.0,-3.7);
-\draw[msg] (6.0,-4.2)--node[above]{markPaid}(4.0,-4.2);
-\end{tikzpicture}
-\end{center}
-فایل مبدأ: \lr{docs/diagrams/sequence-diagram.mmd}
-
-\section{توضیح ریفکتور بر اساس SOLID}
-\begin{itemize}
-  \item \textbf{\lr{SRP}:} هش رمز، درگاه پرداخت، پایداری و مرتب‌سازی کاتالوگ از سرویسها جدا شدند.
-  \item \textbf{\lr{OCP}:} افزودن درگاه/\lr{hasher}/\lr{sort strategy} جدید بدون تغییر منطق اصلی سرویسها ممکن است.
-  \item \textbf{\lr{LSP}:} پیاده‌سازیهای \lr{InMemory*} و \lr{SimulatedPaymentGateway} قرارداد اینترفیسها را رعایت میکنند.
-  \item \textbf{\lr{ISP}:} اینترفیسهای باریک مخزن و \lr{PurchaseVerifier} برای نظرات.
-  \item \textbf{\lr{DIP}:} سرویسها به انتزاعها وابسته‌اند و \lr{ShopContext} آداپترهای عینی را سیم‌کشی میکند.
-\end{itemize}
-جزئیات بیشتر در \lr{docs/SOLID\_REFACTOR.md} آمده است. دیاگرامهای \lr{UML} با ساختار و رفتار کد نهایی هم‌خوان هستند.
+The price is fixed at checkout. A decline leaves the reserved stock in place, so the customer can retry payment without creating another order.
+\sub{Reading guide}
+Pages 2--3 describe types and a concrete instance. Page 4 follows customer decisions. Pages 5--6 separate source dependencies from deployment. Page 7 traces calls in time. Page 8 explains the design changes and tests.
+\heading{Class diagram}{Domain types, multiplicities and selected operations}
+\diagram{class}
+\sub{Reading the links}
+A filled diamond denotes ownership. A cart owns its mutable lines. An order owns immutable snapshots of product ID, name, unit price and quantity. A solid line can represent a UUID link resolved by a repository. The dashed arrow shows a value type dependency.
+\sub{Lifecycle}
+An order moves from PLACED to PAID, SHIPPED and DELIVERED. Only PLACED and PAID orders can be cancelled. A paid cancellation marks the order's payment status REFUNDED while the original charge remains in the attempt history.
+\heading{Object diagram}{A paid order after a decline, a retry and one review}
+\diagram{object}
+\sub{What changed at checkout}
+U, O, P and C abbreviate generated UUIDs. Alice used saved address zero. Her cart is empty and the order retains its shipping address. The book started with 15 copies. Reserving two leaves 13, even after two payment attempts.
+\sub{Executable example}
+CheckoutScenarioTest verifies this snapshot, including the two attempts in insertion order, the total of 500000.00 and the five-star rating.
+\heading{Activity diagram}{Customer checkout and a separate, retryable payment action}
+\diagram{activity}
+\sub{Exit conditions}
+Rejected checkout leaves the cart intact. An invalid payment choice makes no charge. The customer may exit after a decline and pay later in the same session, or cancel the order to release stock.
+\heading{Component diagram}{Dependencies and implementations in the Java application}
+\diagram{component}
+\sub{Dependency direction}
+Dashed arrows point to dependencies. Hollow triangles point to implemented interfaces. ShopContext selects the adapters, constructs all six services and supplies a ProductSortPolicy to ProductService. Main creates the CLI with those services.
+\sub{Order access}
+PaymentService uses PaymentOrders to check ownership. ReviewService uses PurchaseVerifier to check for a qualifying purchase. OrderService implements both and delegates line pricing and stock adjustments to OrderInventory.
+\heading{Deployment diagram}{A local process with no external database or payment server}
+\diagram{deployment}
+\sub{Build and launch}
+The shell script compiles sources with the Java 17 release target into a temporary directory, then launches ir.ac.shop.Main. Compiled files are removed when the command exits.
+\sub{Persistence boundary}
+ShopContext creates one store per session. Adapters share object references in that store. Closing the process discards accounts, stock changes, orders and payment attempts. The gateway produces local references and never transmits payment data.
+\heading{Sequence diagram}{Bonus scenario: checkout followed by two payment attempts}
+\diagram{sequence}
+\sub{Message order}
+For a saved address the CLI calls checkoutWithSavedAddress, which resolves the address and delegates to checkout. The lower panel expands menu option 22. The first call leaves the order PLACED. The second marks it PAID. Both use the same order ID.
+\heading{SOLID in the shop}{Design decisions and the tests that exercise them}
+\sub{Single responsibility}
+OrderService previously priced cart lines, validated product availability and adjusted inventory alongside the order lifecycle. OrderInventory now handles those stock rules. Order owns the legal state transitions. OrderService coordinates both.
+\sub{Open for extension}
+ShopContext accepts a PaymentGateway, PasswordHasher and ProductSortPolicy. A new gateway can replace the simulator without changing how the service records attempts. A sort comparator can be registered independently of filtering.
+\sub{Substitution}
+A synchronous gateway must return a nonblank reference and either SUCCESS or FAILED. PaymentGatewayResult enforces this contract. PaymentContractTest substitutes a gateway, checks the frozen amount and verifies that a malformed response cannot write a payment.
+\sub{Interface segregation}
+PaymentService used to depend on all of OrderService. PaymentOrders exposes just require and requireOwned. Reviews only ask PurchaseVerifier whether a buyer purchased a given product. Neither client needs shipping or cancellation methods.
+\sub{Dependency inversion}
+Services use repository interfaces. ShopContext builds in-memory implementations and supplies the gateway and hasher. The current adapters expose live objects. A database adapter would need explicit persistence of state changes and transaction boundaries.
+\sub{Failure cases to reproduce}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Test} & \textbf{Expected outcome}\\\midrule
+OrderInventoryTest & A stale cart or stock overflow cannot change part of an order. Cancellation can be retried after correcting capacity.\\
+PaymentContractTest & A price edit after checkout does not change the amount charged.\\
+CliFeatureE2ETest & An invalid word creates no attempt. Explicit fail and ok inputs create two.\\
+CheckoutScenarioTest & The object snapshot on page 3 matches the running services.\\
+\bottomrule
+\end{tabularx}
 \end{document}
