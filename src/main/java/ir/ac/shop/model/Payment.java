@@ -11,7 +11,7 @@ public final class Payment {
     private final Money amount;
     private final String gatewayReference;
     private final Instant attemptedAt;
-    private PaymentStatus status;
+    private final PaymentStatus status;
 
     public Payment(
             UUID id,

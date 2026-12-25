@@ -405,7 +405,11 @@ public final class ShopCli {
         User user = requireCustomer();
         UUID orderId = uuid("Order UUID");
         String gateway = ask("Gateway result (ok/fail)");
-        boolean approved = gateway.equalsIgnoreCase("ok");
+        boolean approved = switch (gateway.toLowerCase(Locale.ROOT)) {
+            case "ok" -> true;
+            case "fail" -> false;
+            default -> throw new IllegalArgumentException("Enter ok or fail");
+        };
         Payment payment = payments.pay(orderId, user.getId(), approved);
         Order order = orders.require(orderId);
         System.out.println("Payment id: " + payment.getId());

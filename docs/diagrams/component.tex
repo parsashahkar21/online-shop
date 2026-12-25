@@ -1,0 +1,27 @@
+\begin{tikzpicture}[unit/.style={box,minimum width=4.4cm,minimum height=1.5cm},port/.style={unit,fill=mist,draw=sea}]
+\node[unit] (main) at (0,0) {\st{component}\\Main};
+\node[unit] (ctx) at (5.6,0) {\st{component}\\ShopContext};
+\node[unit] (cli) at (0,-3.3) {\st{component}\\ShopCli};
+\node[unit] (services) at (5.6,-3.3) {\st{component}\\Application services};
+\node[unit] (model) at (11.2,-3.3) {\st{component}\\Domain model};
+\draw[dep] (main)--(ctx);
+\draw[dep] (main)--node[left]{creates}(cli);
+\draw[dep] (ctx)--node[right]{constructs}(services);
+\draw[dep] (cli)--(services);
+\draw[dep] (services)--(model);
+\node[port] (repos) at (0,-7) {\st{interface}\\Eight repository ports};
+\node[port] (hash) at (5.6,-7) {\st{interface}\\PasswordHasher};
+\node[port] (gw) at (11.2,-7) {\st{interface}\\PaymentGateway};
+\node[unit] (mem) at (0,-10.25) {In-memory repositories\\InMemoryStore};
+\node[unit] (sha) at (5.6,-10.25) {Sha256PasswordHasher};
+\node[unit] (sim) at (11.2,-10.25) {SimulatedPaymentGateway};
+\foreach \x/\y in {repos/mem,hash/sha,gw/sim}{
+\draw[dep] (services)--(\x);
+\draw[real] (\y)--(\x);}
+\node[unit] (payments) at (0,-13.6) {PaymentService\\ReviewService};
+\node[port] (ports) at (5.6,-13.6) {\st{interface}\\PaymentOrders\\PurchaseVerifier};
+\node[unit] (orders) at (11.2,-13.6) {OrderService};
+\draw[dep] (payments)--(ports);
+\draw[real] (orders)--(ports);
+\node[anchor=west,text=sea] at (-2.2,-12){\bfseries Inside application services};
+\end{tikzpicture}

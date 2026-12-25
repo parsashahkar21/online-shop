@@ -1,0 +1,29 @@
+\begin{tikzpicture}
+\entity{token}{0}{0}{PasswordResetToken}{code : String\\expiresAt : Instant\\isValid(code, now)}
+\entity{user}{5.9}{0}{User}{id : UUID, role : Role\\email, phone : String\\addAddress(address)}
+\entity{address}{11.8}{0}{Address}{city : String\\street : String\\postalCode : String}
+\entity{cart}{0}{-4.1}{Cart}{userId : UUID\\put(productId, qty)\\clear()}
+\entity{order}{5.9}{-4.1}{Order}{status : OrderStatus\\total : Money\\markPaid(), cancel()}
+\entity{pay}{11.8}{-4.1}{Payment}{orderId : UUID\\amount : Money\\status : PaymentStatus}
+\entity{ci}{0}{-8.2}{CartItem}{productId : UUID\\quantity : int}
+\entity{line}{5.9}{-8.2}{OrderItem}{productId : UUID\\unitPrice : Money\\quantity : int}
+\entity{review}{11.8}{-8.2}{Review}{userId, productId : UUID\\rating : int\\comment : String}
+\entity{cat}{0}{-12.3}{Category}{id : UUID\\name : String}
+\entity{product}{5.9}{-12.3}{Product}{stock : int, price : Money\\categoryId : UUID\\adjustStock(delta)}
+\entity{money}{11.8}{-12.3}{Money}{amount : BigDecimal\\add(other)\\multiply(quantity)}
+\rel{token}{user}{0..1}{1}
+\rel{user}{address}{1}{0..*}
+\rel{user.south west}{cart.north east}{1}{0..1}
+\rel{user}{order}{1}{0..*}
+\rel{order.north east}{address.south west}{0..*}{1}
+\rel{order}{pay}{1}{0..*}
+\own{cart}{ci}{0..*}
+\own{order}{line}{1..*}
+\rel{line}{product}{*}{1}
+\rel{ci.south east}{product.north west}{*}{1}
+\rel{cat}{product}{1}{0..*}
+\rel{review.south west}{product.north east}{*}{1}
+\draw[assoc] (user.north) -- ++(0,0.65) node[above left]{1} -| (14.55,-9.025)
+ -- node[above]{*} (review.east);
+\draw[dep] (product) -- (money);
+\end{tikzpicture}
